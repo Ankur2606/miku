@@ -1,0 +1,29 @@
+[
+  {
+    "id": "INC-2291",
+    "title": "Settlement recon batch failed overnight",
+    "status": "open",
+    "service": "settlement-recon",
+    "opened_at": "2026-12-01T02:17:41+05:30",
+    "summary": "Nightly reconciliation run 2026-12-01 02:14 aborted. 14,208 source records processed, 0 matched. Gateway connectivity lost mid run. Needs rerun after gateway health check.",
+    "tags": ["recon", "settlement", "batch", "fail", "gateway"]
+  },
+  {
+    "id": "INC-2285",
+    "title": "Duplicate payout to merchant M-7712 reversed",
+    "status": "closed",
+    "service": "payouts",
+    "opened_at": "2026-11-28T15:02:10+05:30",
+    "summary": "Duplicate credit of 41,300 INR detected by daily control totals. Reversal posted same day. Root cause: retry without idempotency key.",
+    "tags": ["payout", "duplicate", "reversal"]
+  },
+  {
+    "id": "INC-2302",
+    "title": "Gateway timeout alerts during cert rotation window",
+    "status": "monitoring",
+    "service": "payment-gateway",
+    "opened_at": "2026-12-01T02:11:03+05:30",
+    "summary": "Automated alerts: payment gateway unreachable 02:11 to 02:31 during emergency certificate rotation. Service restored and stable since 02:31.",
+    "tags": ["gateway", "timeout", "cert", "down"]
+  }
+]
