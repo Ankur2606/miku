@@ -3,8 +3,10 @@ import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
 import { Orchestrator } from "../src/orchestrator.ts";
 import { ToolBox } from "../src/tools.ts";
+import { nodeCorpus } from "../src/node-corpus.ts";
 import { verifyCitations, StrikeCounter } from "../src/guardrails.ts";
 import { CostMeter } from "../src/cost.ts";
+import { memoryCorpus } from "../src/corpus-source.ts";
 import { ScriptedModel, canonicalAnswer, faultLogAction } from "../src/scripted.ts";
 import type { Evidence } from "../src/types.ts";
 
@@ -24,7 +26,7 @@ test("citation verifier rejects evidence the model never opened", () => {
 });
 
 test("cross language retrieval: Hinglish question finds English ticket and logs", () => {
-  const tools = new ToolBox(corpus);
+  const tools = new ToolBox(nodeCorpus(corpus));
   const hits = tools.search(UTTERANCE);
   const ids = hits.map((h) => h.id);
   assert.ok(ids.includes("INC-2291"), `expected INC-2291 in ${ids}`);
@@ -32,7 +34,7 @@ test("cross language retrieval: Hinglish question finds English ticket and logs"
 });
 
 test("guardrail rejects an unopened citation, model regenerates, answer passes", async () => {
-  const tools = new ToolBox(corpus);
+  const tools = new ToolBox(nodeCorpus(corpus));
   const model = new ScriptedModel([
     () => canonicalAnswer(["log:gateway.log"]), // retrieved set never opened it
     () => canonicalAnswer(["INC-2291", "log:settlement-service.log"]),
@@ -46,7 +48,7 @@ test("guardrail rejects an unopened citation, model regenerates, answer passes",
 });
 
 test("two rejections route to a human with a structured handoff summary", async () => {
-  const tools = new ToolBox(corpus);
+  const tools = new ToolBox(nodeCorpus(corpus));
   const model = new ScriptedModel([
     () => canonicalAnswer(["log:gateway.log"]),
     () => canonicalAnswer(["keyframe:never-opened.png"]),
@@ -60,7 +62,7 @@ test("two rejections route to a human with a structured handoff summary", async 
 });
 
 test("consequential action never executes without spoken confirmation", async () => {
-  const tools = new ToolBox(corpus);
+  const tools = new ToolBox(nodeCorpus(corpus));
   const model = new ScriptedModel([() => faultLogAction()]);
   const orch = new Orchestrator(model, tools);
   const res = await orch.handleUtterance("recon fail ka fault log kar do");
@@ -70,7 +72,7 @@ test("consequential action never executes without spoken confirmation", async ()
 });
 
 test("after confirmation the action executes and is audited", async () => {
-  const tools = new ToolBox(corpus);
+  const tools = new ToolBox(nodeCorpus(corpus));
   const model = new ScriptedModel([() => faultLogAction()]);
   const orch = new Orchestrator(model, tools);
   const first = await orch.handleUtterance("recon fail ka fault log kar do");
@@ -96,7 +98,7 @@ test("cost meter reports latency and a positive cost", async () => {
 });
 
 test("every tool call lands in the audit trail", async () => {
-  const tools = new ToolBox(corpus);
+  const tools = new ToolBox(nodeCorpus(corpus));
   const model = new ScriptedModel([() => canonicalAnswer(["INC-2291"])]);
   const orch = new Orchestrator(model, tools);
   await orch.handleUtterance(UTTERANCE);

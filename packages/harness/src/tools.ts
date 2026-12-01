@@ -1,6 +1,5 @@
-import { readFileSync, readdirSync } from "node:fs";
-import { join } from "node:path";
 import type { AuditEntry, Evidence } from "./types.ts";
+import type { CorpusSource } from "./corpus-source.ts";
 
 // Mock MCP tool servers over the local corpus. Every call is written to an
 // audit trail, mirroring the deck: tools are intent-token validated and
@@ -33,32 +32,30 @@ export class ToolBox {
   readonly audit: AuditEntry[] = [];
   private evidence = new Map<string, Evidence>();
 
-  private readonly corpusDir: string;
-  constructor(corpusDir: string) {
-    this.corpusDir = corpusDir;
+  private readonly corpus: CorpusSource;
+  constructor(corpus: CorpusSource) {
+    this.corpus = corpus;
     this.indexCorpus();
   }
 
   private indexCorpus(): void {
-    const tickets = JSON.parse(readFileSync(join(this.corpusDir, "tickets.json"), "utf8")) as Array<{
-      id: string; title: string; summary: string; status: string;
-    }>;
+    const tickets = this.corpus.tickets();
     for (const t of tickets) {
       this.evidence.set(t.id, {
         id: t.id, kind: "ticket", title: `${t.id}: ${t.title}`,
         uri: `ticketing://tickets/${t.id}`, snippet: t.summary, opened: false,
       });
     }
-    for (const f of readdirSync(join(this.corpusDir, "logs"))) {
-      const body = readFileSync(join(this.corpusDir, "logs", f), "utf8");
+    for (const f of this.corpus.listLogs()) {
+      const body = this.corpus.readLog(f);
       const id = `log:${f}`;
       this.evidence.set(id, {
         id, kind: "log", title: `Service log ${f}`,
         uri: `logs://${f}`, snippet: body.split("\n").slice(0, 3).join(" | "), opened: false,
       });
     }
-    for (const f of readdirSync(join(this.corpusDir, "wiki"))) {
-      const body = readFileSync(join(this.corpusDir, "wiki", f), "utf8");
+    for (const f of this.corpus.listWikis()) {
+      const body = this.corpus.readWiki(f);
       const id = `wiki:${f}`;
       this.evidence.set(id, {
         id, kind: "wiki", title: body.split("\n")[0].replace(/^#\s*/, ""),
@@ -66,7 +63,7 @@ export class ToolBox {
       });
     }
     try {
-      for (const f of readdirSync(join(this.corpusDir, "keyframes"))) {
+      for (const f of this.corpus.listKeyframes()) {
         const id = `keyframe:${f}`;
         this.evidence.set(id, {
           id, kind: "keyframe", title: `Screen recording frame ${f}`,
@@ -109,8 +106,8 @@ export class ToolBox {
     if (!e) return null;
     e.opened = true;
     this.record("readFull", { id }, [id]);
-    if (id.startsWith("log:")) return readFileSync(join(this.corpusDir, "logs", id.slice(4)), "utf8");
-    if (id.startsWith("wiki:")) return readFileSync(join(this.corpusDir, "wiki", id.slice(5)), "utf8");
+    if (id.startsWith("log:")) return this.corpus.readLog(id.slice(4));
+    if (id.startsWith("wiki:")) return this.corpus.readWiki(id.slice(5));
     return e.snippet;
   }
 

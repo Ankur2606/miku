@@ -29,11 +29,11 @@ export class Orchestrator {
 
   private readonly model: ModelAdapter;
   private readonly tools: ToolBox;
-  private readonly meter: CostMeter;
-  constructor(model: ModelAdapter, tools: ToolBox, meter: CostMeter = new CostMeter()) {
+  private readonly meterFactory: () => CostMeter;
+  constructor(model: ModelAdapter, tools: ToolBox, meterFactory: () => CostMeter = () => new CostMeter()) {
     this.model = model;
     this.tools = tools;
-    this.meter = meter;
+    this.meterFactory = meterFactory;
   }
 
   confirmAction(actionId: string): void {
@@ -45,6 +45,10 @@ export class Orchestrator {
   }
 
   async handleUtterance(utterance: string): Promise<TurnResult> {
+    const meter = this.meterFactory();
+    // Rough token accounting until the Live API reports real usage:
+    // about 4 characters per token for mixed Hindi and English text.
+    meter.addInputTokens(Math.ceil(utterance.length / 4));
     const rejections: string[] = [];
     let regenerated = 0;
 
@@ -58,7 +62,7 @@ export class Orchestrator {
       priorRejections: rejections,
       confirmedActionIds: [...this.confirmed],
     });
-    this.meter.markFirstByte();
+    meter.markFirstByte();
 
     // GROUND + GUARDRAIL gate.
     for (;;) {
@@ -96,6 +100,7 @@ export class Orchestrator {
       }
     }
 
+    if (turn.answer) meter.addOutputTokens(Math.ceil(turn.answer.text.length / 4));
     return {
       state: action && !action.executed ? "CONFIRM" : "DONE",
       answerText: turn.answer?.text ?? null,
@@ -103,7 +108,7 @@ export class Orchestrator {
       regenerated,
       action,
       handoffSummary: null,
-      cost: this.meter.snapshot(),
+      cost: meter.snapshot(),
     };
   }
 
@@ -129,7 +134,7 @@ export class Orchestrator {
       regenerated,
       action: null,
       handoffSummary: summary,
-      cost: this.meter.snapshot(),
+      cost: this.meterFactory().snapshot(),
     };
   }
 }
