@@ -17,6 +17,18 @@ class DemoModel implements ModelAdapter {
     const openedIds = input.evidenceOpened.map((e) => e.id);
     const wantsAction = /log kar|fault|ticket|dikha|bata/.test(input.utterance) && /log kar|fault/.test(input.utterance);
     if (wantsAction) return faultLogAction();
+    const wantsVideo = /record|video|frame|dikha|footage/.test(input.utterance);
+    if (wantsVideo) {
+      const kfs = openedIds.filter((id) => id.startsWith("keyframe:"));
+      if (kfs.length) {
+        return {
+          answer: {
+            text: "Failure recording ke keyframes nikale ffmpeg scene detection se. 02:14 pe gateway unreachable dikh raha hai aur batch abort hua, 02:31 pe health check green. Ye frames abhi evidence ke taur pe khule hain.",
+            citations: kfs.slice(0, 3),
+          },
+        };
+      }
+    }
     const cites = ["INC-2291", "log:settlement-service.log", "wiki:gateway-runbook.md"]
       .filter((id) => openedIds.includes(id));
     return canonicalAnswer(cites.length ? cites : openedIds.slice(0, 2));
