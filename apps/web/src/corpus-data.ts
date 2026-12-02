@@ -51,5 +51,9 @@ export const corpusData: MemoryCorpusData = {
   "wikis": {
     "gateway-runbook.md": "# Runbook: payment gateway outages and recon reruns\n\nIf the payment gateway is unreachable, settlement recon cannot match records and\nmust be rerun once the gateway is healthy. Never rerun while the gateway is\ndegraded: a partial match set is worse than a late one.\n\n1. Confirm gateway health: the gateway health check must pass in every zone.\n2. Check INC tickets for an open outage window before blaming the batch.\n3. Rerun the recon batch with the same run date. The run is idempotent by date.\n4. Verify matched count is within 0.5 percent of the source record count.\n5. Close the incident with the rerun id once control totals agree.\n\nEscalate to the gateway team if health checks flap more than twice in an hour.\n"
   },
-  "keyframes": []
+  "keyframes": [
+    "scene-01.png",
+    "scene-02.png",
+    "scene-03.png"
+  ]
 };

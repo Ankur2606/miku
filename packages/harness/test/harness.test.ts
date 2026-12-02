@@ -105,3 +105,11 @@ test("every tool call lands in the audit trail", async () => {
   assert.ok(tools.audit.length >= 2);
   assert.ok(tools.audit.every((a) => a.ts && a.tool));
 });
+
+test("video evidence: keyframes from the failure recording are retrievable", () => {
+  const tools = new ToolBox(nodeCorpus(corpus));
+  const hits = tools.search("recon failure recording dikhao");
+  assert.ok(hits.some((h) => h.id.startsWith("keyframe:")), "expected keyframe hits");
+  const kf = tools.open(hits.find((h) => h.id.startsWith("keyframe:"))!.id);
+  assert.equal(kf?.opened, true);
+});

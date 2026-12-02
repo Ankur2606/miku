@@ -114,6 +114,13 @@ function renderResult(res: Renderable): void {
         chip.className = "chip verified";
         chip.textContent = c;
         chips.appendChild(chip);
+        if (c.startsWith("keyframe:")) {
+          const img = document.createElement("img");
+          img.src = `/keyframes/${c.slice(9)}`;
+          img.alt = c;
+          img.style.cssText = "max-width:100%;border-radius:10px;margin-top:8px;border:1px solid #1d4a3f";
+          d.appendChild(img);
+        }
       }
       d.appendChild(chips);
     }
