@@ -1,8 +1,10 @@
 # miku
 
+> Idea stage repo. The Build with Gemini prototype lives at https://github.com/Ankur2606/miku-ops-agent
+
 A voice first enterprise knowledge and decision agent for the workers text first tools never reach: India's deskless, vernacular workforce. Built for Build with Google Gemini, problem statement PS 01, by Team Leviathan.
 
-The submitted idea deck is in `docs/`. This repo is the prototype due December 6.
+The submitted idea deck is in `docs/`. The prototype is in the repo linked above.
 
 ## What is real here
 
